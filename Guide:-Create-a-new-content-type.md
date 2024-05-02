@@ -20,7 +20,32 @@ This guide shows the steps needed to add a new content type to Drupal, and rende
 ### Frontend changes needed
 
 1. Since we have modified the graphql schema, we now need to run `lando npm run grapqhl-codegen` to update the type definitions
-2. Edit `next/lib/graphql/fragments/nodes.ts` and add:
+2. Edit `next/lib/graphql/fragments/nodes.ts` and add a new fragment for this node type:
+```typescript
+export const FRAGMENT_NODE_TESTCONTENT = graphql(`
+  fragment FragmentNodeTestcontent on NodeTestContent {
+    body {
+      ...FragmentTextSummary
+    }
+    testfield
+  }
+`);
+```
+
+then, add this fragment to the existing `FragmentNodeUnion` fragment, together with the other existing fragments:
+
+```typescript
+export const FRAGMENT_NODE_UNION = graphql(`
+  fragment FragmentNodeUnion on NodeInterface {
+    [...]
+    ...FragmentNodeArticle
+    ...FragmentNodeFrontpage
+    ...FragmentNodePage
+    ...FragmentNodeTestcontent // <- Our new fragment
+```
+
+
+3. Now, we will need to create a type for the new content type, by adding this to `next/types/graphql.ts`:
 ```typescript
 
 /**
@@ -32,3 +57,34 @@ export type TestContentType = Extract<
 >;
 
 ```
+4. Add a new component, by creating a file: `next/components/node/node--test-content.tsx`
+
+```
+import { FormattedText } from "@/components/formatted-text";
+import type { TestContentType } from "@/types/graphql";
+
+export function NodeTestContent({
+  testContent,
+}: {
+  testContent: TestContentType;
+}) {
+  return (
+    <div className="grid gap-4">
+      <h2>{testContent.title}</h2>
+      <FormattedText html={testContent.body?.processed} />
+      {testContent.testfield}
+    </div>
+  );
+}
+```
+5. Modify the existing `next/components/node/node--test-content.tsx` file, adding a new case for the switch (remember to also import the new component)
+
+```typescript
+import { NodeTestContent } from "@/components/node/node--test-content";
+[...]
+    case "NodeTestContent": {
+      return <NodeTestContent testContent={node} />;
+    }
+
+```
+
