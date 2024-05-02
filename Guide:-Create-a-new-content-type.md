@@ -17,12 +17,8 @@
 
 ![image](https://github.com/vermario/next-drupal-starterkit/assets/185412/46781278-061a-44bd-970e-0d677abb1a05)
 
-
-> We cannot commit the configuration changes here, but I have included the database used in my tests:
-[db_with_content_type.gz](https://github.com/vermario/next-drupal-starterkit/files/15173843/db_with_content_type.gz)
-
-### Frontend setup needed
+### Frontend changes needed
 
 1. run `lando npm run grapqhl-codegen` to update the type definitions, now that we have a new content type.
 
-2. apply the code changes in this PR, I will add comments on the code.
+2. (TODO)
